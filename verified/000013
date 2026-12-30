@@ -1,0 +1,77 @@
+import 'dart:convert';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:news_app/core/Api_Manger/dio_Service.dart';
+import 'package:news_app/core/models/Catogery/AppCategory.dart';
+
+// import 'package:http/http.dart' as http;
+import 'package:news_app/core/models/articles_response.dart';
+import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+
+import '../models/sources_response.dart';
+
+class ApiManger {
+
+
+  static Future<List<Article>> getArticles(
+    String categoryId,
+    String sourceId,
+  ) async {
+    DioService.dio.interceptors.add(
+      PrettyDioLogger(
+        requestHeader: true,
+        requestBody: true,
+        responseBody: true,
+        responseHeader: false,
+        error: true,
+        compact: true,
+        maxWidth: 90,
+        enabled: kDebugMode,
+      ),
+    );
+
+    try {
+      var response = await DioService.dio.get(
+        "top-headlines",
+        queryParameters: {"sources": sourceId, "apiKey": DioService.apiKey},
+      );
+      if (response.statusCode == 200) {
+        var data = ArticlesResponse.fromJson(response.data);
+        return data.articles ?? [];
+      } else {
+        throw response.data["message"];
+      }
+    } on DioException catch (e) {
+      throw e.response?.data["message"].toString() ?? "Error";
+    } catch (e) {
+      throw e.toString();
+    }
+  }
+
+  static Future<List<Sources>> getSource(String categoryId) async {
+    try {
+      var response = await DioService.dio.get(
+        "top-headlines/sources",
+        queryParameters: {'category': categoryId, 'apiKey': DioService.apiKey},
+      );
+      if (response.statusCode == 200) {
+        var data = SourcesResponse.fromJson(response.data);
+        return data.sources ?? [];
+      } else {
+        throw response.data["message"];
+      }
+    } on DioException catch (e) {
+      throw e.response?.data["message"].toString() ?? "Error";
+    } catch (e) {
+      throw e.toString();
+    }
+  }
+
+  //  static Future<List<Article>> getArticles()async{
+  //   var url =Uri.parse("${baseUrl}everything?q=bitcoin&apiKey=$apiKey");
+  //   var response=await http.get(url);
+  //   var json =jsonDecode(response.body);
+  //   var data = ArticlesResponse.fromJson(json);
+  //   return data.articles ?? [];
+  // }
+}

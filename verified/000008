@@ -1,0 +1,131 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:news_app/core/models/sources_response.dart';
+
+import '../../../core/Api_Manger/Api_manger.dart';
+import '../../../core/models/Catogery/AppCategory.dart';
+import '../../widgets/Articale_Widget.dart';
+
+class ArticleScreen extends StatefulWidget {
+  AppCategory? category;
+
+  ArticleScreen({super.key, this.category});
+
+  @override
+  State<ArticleScreen> createState() => _ArticleScreenState();
+}
+
+class _ArticleScreenState extends State<ArticleScreen> {
+  String searchQuery = "";
+  final TextEditingController searchController = TextEditingController();
+  String? sourceId;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: ApiManger.getSource(widget.category!.id),
+      builder: (context, snapshot) {
+        if (snapshot.hasData) {
+          var sources = snapshot.data ?? [];
+          if (sourceId == null) {
+            sourceId = sources[0].id;
+          }
+          return Column(
+            children: [
+              Padding(
+                padding:  EdgeInsets.all(16),
+                child: TextFormField(
+                  style:  TextStyle(color: Colors.white),
+                  cursorColor: Colors.white,
+                  onChanged: (value) {
+                    setState(() {
+                      searchQuery = value;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: "Search",
+                    hintStyle:  TextStyle(color: Colors.white),
+                    prefixIcon:  Icon(Icons.search, color: Colors.white),
+                    suffixIcon: IconButton(
+                      icon:  Icon(Icons.close, color: Colors.white),
+                      onPressed: () {
+                        setState(() {
+                          searchController.clear();
+                          searchQuery = "";
+                        });
+                      },
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide:  BorderSide(color: Colors.white),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide:  BorderSide(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
+              DefaultTabController(
+                length: sources.length,
+                child: TabBar(
+                  onTap: (value) {
+                    sourceId = sources[value].id;
+                    setState(() {});
+                  },
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  unselectedLabelColor: Colors.white,
+                  labelColor: Colors.white,
+                  dividerColor: Colors.transparent,
+                  indicatorColor: Colors.white,
+                  tabs: sources.map((e) {
+                    return Tab(text: e.name ?? "");
+                  }).toList(),
+                ),
+              ),
+              FutureBuilder(
+                future: ApiManger.getArticles(widget.category!.id, sourceId!),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  } else if (snapshot.hasError) {
+                    return Text(snapshot.error.toString());
+                  } else {
+                    var articles = snapshot.data ?? [];
+
+                    var filteredArticles = articles.where((article) {
+                      final title = (article.title ?? "").toLowerCase();
+                      return title.contains(searchQuery.toLowerCase());
+                    }).toList();
+
+                    return Expanded(
+                      child: filteredArticles.isEmpty
+                          ? const Center(
+                        child: Text(
+                          "No articles found",
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      )
+                          : ListView.separated(
+                        itemCount: filteredArticles.length,
+                        separatorBuilder: (context, index) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          return ArticleWidget(article: filteredArticles[index]);
+                        },
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
+          );
+        } else if (snapshot.hasError) {
+          return Text(snapshot.error.toString());
+        } else {
+          return Center(child: CircularProgressIndicator());
+        }
+      },
+    );
+  }
+}

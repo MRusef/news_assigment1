@@ -1,0 +1,15 @@
+import 'package:dio/dio.dart';
+
+class DioService {
+  static const String apiKey = "7f0ddc761c0e4ed58a8d1f4289ea3afd";
+  static const String apiVersion = "v2";
+  static const String baseUrl = "https://newsapi.org/$apiVersion/";
+  static Dio dio = Dio(
+    BaseOptions(baseUrl: baseUrl,
+        headers: {apiKey: "X-Api-Key"},
+      validateStatus: (status) {
+        return true;
+      },
+    ),
+  );
+}

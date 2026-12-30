@@ -1,0 +1,148 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:news_app/core/Api_Manger/Api_manger.dart';
+import 'package:news_app/core/AppColors/AppColors.dart';
+import 'package:news_app/core/models/Catogery/AppCategory.dart';
+import 'package:news_app/modules/Layout/Screens/articale_Screen.dart';
+import 'package:news_app/modules/widgets/Articale_Widget.dart';
+import 'package:news_app/modules/widgets/Category_Widget.dart';
+
+class LayoutScreen extends StatefulWidget {
+   LayoutScreen({super.key,});
+
+  @override
+  State<LayoutScreen> createState() => _LayoutScreenState();
+}
+
+class _LayoutScreenState extends State<LayoutScreen> {
+  AppCategory? selectedCategory;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.black,
+      appBar: AppBar(
+        foregroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        title: Center(
+          child: Text(
+            selectedCategory?.name ?? 'Home',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        actions: [Icon(Icons.search, color: Colors.white)],
+      ),
+      drawer: Drawer(
+        backgroundColor: AppColors.black,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 166,
+              width: double.infinity,
+              decoration: BoxDecoration(color: Colors.white),
+              child: Center(
+                child: Text(
+                  "News App",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
+                ),
+              ),
+            ),
+            SizedBox(height: 16),
+            Padding(
+              padding: EdgeInsetsGeometry.all(16),
+              child: Column(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      selectedCategory = null;
+                      setState(() {});
+                      Navigator.pop(context); //!
+                    },
+                    child: Row(
+                      children: [
+                        Icon(Icons.home_filled, color: Colors.white),
+                        SizedBox(width: 10),
+                        Text(
+                          "Go To Home",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 24),
+                  Divider(height: 15),
+                  SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Icon(Icons.format_paint, color: Colors.white),
+                      SizedBox(width: 10),
+                      Text(
+                        "Them",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: selectedCategory == null
+          ? Padding(
+              padding: EdgeInsetsGeometry.all(15),
+              child: Column(
+                children: [
+                  Text(
+                    'Good Morning\nHere is Some News For You',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(height: 15),
+                  Expanded(
+                    child: ListView.separated(
+                      separatorBuilder: (context, index) =>
+                          SizedBox(height: 24),
+                      itemCount: AppCategory.categories.length,
+                      itemBuilder: (context, index) {
+                        return InkWell(
+                          onTap: () {
+                            changeCategory(AppCategory.categories[index]);
+                          },
+                          child: CategoryWidget(
+                            category: AppCategory.categories[index],
+                            isLeft: index % 2 == 0,
+                          ),
+                        ); //!
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            )
+          :ArticleScreen(category: selectedCategory, )
+    );
+  }
+
+  void changeCategory(AppCategory category) {
+    selectedCategory = category;
+    setState(() {});
+  }
+}

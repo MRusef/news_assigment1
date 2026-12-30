@@ -1,0 +1,43 @@
+import 'package:animate_do/animate_do.dart';
+import 'package:flutter/material.dart';
+import 'package:news_app/core/AppColors/AppColors.dart';
+import 'package:news_app/modules/Layout/LayoutScreen.dart';
+
+class SplashScreen extends StatelessWidget {
+  const SplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.black,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ZoomIn(
+                duration: Duration(seconds: 3),
+                onFinish: (direction) {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => LayoutScreen()),
+                  );
+                },
+                child: Center(
+                  child: Image.asset("assets/images/news_logo.png"),
+                ),
+              ),
+            ),
+            FadeInUp(
+              child: Center(
+                child: Image.asset(
+                  'assets/images/news_branding.png',
+                  width: 214,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
